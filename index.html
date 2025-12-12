@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Virtual Aquarium — Play</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Scene -->
+  <div class="background-scene" aria-hidden>
+    <div class="sky"></div>
+    <div class="sun"></div>
+    <div class="sea"></div>
+    <div class="sand"></div>
+
+    <!-- Shack & Dock -->
+    <div class="fishing-shack" id="fishing-shack" aria-haspopup="dialog" aria-expanded="false">
+      <div class="door"></div>
+      <div class="window"></div>
+
+      <div class="shop-modal" id="shop-modal" role="dialog" aria-label="Fish shack shop">
+        <button class="close-btn" id="close-shop" title="Close"><i class="fas fa-xmark"></i></button>
+        <h3>Fish Shack — Shop</h3>
+        <p>Use fish tokens to buy fish or decorations.</p>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="category-btn" data-cat="decor">Decorations</button>
+          <button class="category-btn" data-cat="fish">Fish</button>
+        </div>
+        <div class="shop-contents" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="header-title"><i class="fas fa-water"></i> Virtual Aquarium</div>
+    <nav class="navbar">
+      <a class="nav-item" id="home-nav" href="#" title="Home"><i class="fas fa-home"></i></a>
+      <a class="nav-item" id="shop-nav-btn" href="#" title="Shop"><i class="fas fa-shop"></i></a>
+      <a class="nav-item coins" id="coin-display"><i class="fas fa-coins"></i> <span id="coins">0</span></a>
+      <a class="nav-item" id="info-btn" href="#" title="About"><i class="fas fa-circle-info"></i></a>
+    </nav>
+  </header>
+
+  <!-- HOME / LANDING -->
+  <div class="home-overlay" id="home-overlay">
+    <div class="home-card">
+      <div class="hero-left">
+        <div class="hero-title">Virtual Aquarium 🐳</div>
+        <div class="hero-sub">A playful place to buy, feed, and decorate. Grow your fish and earn fish tokens!</div>
+        <p style="color:#053344;margin-top:12px">Click <strong>Play</strong> to jump into your aquarium — your beach shack is waiting on the dock.</p>
+        <div style="margin-top:18px;display:flex;gap:12px">
+          <button id="play-button" class="play-btn"><i class="fas fa-play"></i> PLAY</button>
+          <button id="demo-button" class="play-btn" style="background:linear-gradient(90deg,#ddd,#bbb);color:#333">Quick Demo</button>
+        </div>
+      </div>
+
+      <div class="play-visual" aria-hidden>
+        <div class="shack-preview"></div>
+        <div class="dock-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME UI -->
+  <main class="game-wrap" id="game-wrap">
+    <div class="stage">
+      <div class="aquarium-container" id="aquarium">
+        <div class="fish-bowl" id="fish-bowl">
+          <div class="water" id="water"></div>
+
+          <!-- Starter Fish -->
+          <div class="fish-entity swim-medium" data-id="f1" data-age="1" style="left:10%;bottom:28%" data-species="Guppy">
+            <div class="eye"></div><div class="tail"></div>
+          </div>
+          <div class="fish-entity swim-slow" data-id="f2" data-age="1" style="left:55%;bottom:38%" data-species="Betta">
+            <div class="eye"></div><div class="tail"></div>
+          </div>
+        </div>
+
+        <div class="float-panel" aria-hidden>
+          <div class="chip">Click fish to interact</div>
+          <div class="chip">Click shack or dock to open shop</div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="wallet">
+          <div style="font-weight:700">Your Inventory</div>
+          <div class="coins"><i class="fas fa-coins"></i> <span id="coin-counter">20</span></div>
+        </div>
+
+        <div style="font-weight:700;margin-bottom:8px">Decorations</div>
+        <div class="inventory" id="inventory"></div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(0,0,0,0.06)">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <div style="font-weight:700">Selected</div>
+          <div id="selected-name" style="opacity:0.7">None</div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button id="place-mode" class="play-btn" style="flex:1;background:linear-gradient(90deg,#44c8ff,#0088cc)">Place</button>
+          <button id="remove-mode" class="play-btn" style="flex:1;background:linear-gradient(90deg,#ff7b27,#ff4a4a)">Remove</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Shop Templates -->
+  <template id="decor-template">
+    <div class="shop-list">
+      <div class="shop-row" data-item="seagrass" data-price="5">🌿 Seagrass <span style="float:right">5</span></div>
+      <div class="shop-row" data-item="coral" data-price="12">🪸 Coral <span style="float:right">12</span></div>
+      <div class="shop-row" data-item="rocks" data-price="7">🪨 Rocks <span style="float:right">7</span></div>
+      <div class="shop-row" data-item="castle" data-price="15">🏰 Sand Castle <span style="float:right">15</span></div>
+    </div>
+  </template>
+
+  <template id="fish-template">
+    <div class="shop-list">
+      <div class="shop-row" data-item="guppy" data-price="10">🐟 Guppy <span style="float:right">10</span></div>
+      <div class="shop-row" data-item="betta" data-price="18">🟥 Betta (rare) <span style="float:right">18</span></div>
+      <div class="shop-row" data-item="seahorse" data-price="25">🐴 Sea Horse <span style="float:right">25</span></div>
+      <div class="shop-row" data-item="anchovy" data-price="6">🟦 Anchovy <span style="float:right">6</span></div>
+    </div>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
